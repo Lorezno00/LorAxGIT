@@ -1,0 +1,242 @@
+@font-face {
+    font-family: "Unica Var";
+    src: url("unica.woff2") format("woff2");
+    font-weight: 1 1000;
+    font-size: normal;
+}
+
+*{
+    box-sizing: border-box;
+}
+
+:root{
+    --color-primary: #757575;
+    --color-secondary: #4dff00;
+}
+
+html,
+body{
+    font-family: "Unica Var";
+    font-size: 20px;
+    margin: 0;
+    height: 100%;
+    background: #dddddd;
+    color: black;
+    touch-action: none;
+}
+
+.title {
+  font-weight: bold;
+}
+
+.contenitore-max{
+background-color: rgb(255, 255, 255);
+height: 100vh; /* Ogni slide deve essere alta quanto lo schermo */
+    width: 100%;
+    scroll-snap-align: start; /* Il punto in cui la slide si "aggancia" */
+    scroll-snap-stop: always; /* Impedisce di saltare più slide con uno swipe veloce */
+    
+    /* Mantiene il tuo layout (es. grid) e centra/sistema i contenuti */
+    box-sizing: border-box;
+}
+
+.grid-c{
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    column-gap: 20px;
+}
+
+.grid-r{
+    padding: 20px;
+    display: grid;
+    grid-template-rows: repeat(6, 1fr);
+    row-gap: 20px;
+}
+
+h1{
+    grid-row: 1;
+    grid-column: 1 / span 3;
+}
+
+p {
+    margin: 0;
+}
+
+.fascia-video{
+    grid-column: 1 / -1;
+    grid-row: 2 / span 3; /* Puoi lasciarlo 2 / span 2 o portarlo a span 3 per dar loro più altezza */
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 40px; /* Gestisce lo spazio tra i poster in modo pulito */
+    overflow: hidden;
+}
+
+.img-cont1{
+    flex: 1;          /* Divide lo spazio esattamente in 3 colonne uguali */
+    min-width: 0;     /* Impedisce al video grande di allargare il box */
+    height: 100%;     /* Si adatta all'altezza della fascia */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    /* background-color: aqua; */
+}
+
+.img-cont2{
+    flex: 1;          /* Divide lo spazio esattamente in 3 colonne uguali */
+    min-width: 0;     /* Impedisce al video grande di allargare il box */
+    height: 100%;     /* Si adatta all'altezza della fascia */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    /* background-color: aqua; */
+}
+
+.img-cont1 video {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+/* .img-cont2{
+    grid-column: 2 / span 2;
+    grid-row: 2 / span 2;
+    background-color: aqua;
+}
+
+.img-cont3{
+    grid-column: 3 / span 2;
+    grid-row: 2 / span 2;
+    background-color: aqua;
+} */
+
+.info{
+    grid-column: 1 / span 1;
+    grid-row: 2 / span 1;
+    font-size: 14px;
+}
+
+.testo{
+    grid-column: 2 / span 2;
+    grid-row: 2 / span 2;
+    font-weight: 300;
+}
+
+.testo2{
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-weight: 200;
+}
+
+.itlc{
+    font-style: italic;
+}
+
+.nomi{
+    grid-row: 6 ;
+    grid-column: 2 / span 1;
+    align-content: center;
+    margin: 0;
+    text-align: left;
+}
+
+.nomi2{
+    grid-row: 6 ;
+    grid-column: 1 / span 1;
+    align-content: center;
+    margin: 0;
+    text-align: left;
+}
+
+.swipe{
+    height: 100vh; /* Occupa tutta l'altezza dello schermo */
+    overflow-y: scroll; /* Abilita lo scorrimento verticale */
+    scroll-snap-type: y mandatory; /* Forza lo scatto sull'asse verticale */
+/*     scroll-behavior: smooth;
+ */
+}
+
+.piedone{
+    grid-row: 6; 
+    grid-column: 1 / -1; /* Equivalente a span 6, ma funziona sempre anche se cambi numero di colonne */
+    align-self: end; /* Spinge il blocco in basso dentro la riga 6 */
+    margin-left: -20px;
+    margin-right: -20px;
+    margin-bottom: -20px;
+    padding: 20px;
+    
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: 1fr;
+    align-content: center;
+    column-gap: 20px;
+    justify-content: space-between;
+    height: 60%;
+    width: calc(100% + 40px);
+    background-color: black;
+}
+
+
+.piedone .p0{
+    color: white;
+    align-content: center;
+    grid-column: span 2;
+}
+
+
+.piedone p{
+    color: white;
+    align-content: center;
+}
+
+.piedone .p1 {
+    grid-row: 1;
+    grid-column: 3;
+    text-align: right;
+}
+.piedone .p2 {
+    grid-row: 1;
+    grid-column: 4 / span 2;
+    text-align: right;
+}
+.piedone .p3 {
+    grid-row: 1;
+    grid-column: 6;
+    text-align: right;
+}
+
+h1{
+    grid-row: 1;
+    grid-column: 1 / span 6 ;
+}
+
+h2{
+    margin: 0;
+    align-content: center;
+    grid-row: 1;
+    grid-column: 1 / -1;
+}
+
+h3{
+    margin: 0;
+}
+
+/* .sketch{
+grid-column: 5/ span 2;
+grid-row: 1 /span 6;
+}
+
+.immagine{
+    scale: 30%
+} */
+
+.sfondo{
+    background-color: rgb(221, 221, 221);
+}

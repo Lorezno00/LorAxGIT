@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Livello_1" data-name="Livello 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 540">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #1d1d1b;
+        font-family: HelveticaNeue-Medium, 'Helvetica Neue';
+        font-size: 26.66px;
+        font-weight: 500;
+      }
+
+      .cls-2 {
+        fill: #fff;
+        stroke: #1d1d1b;
+        stroke-miterlimit: 10;
+      }
+    </style>
+  </defs>
+  <rect class="cls-2" x="120.85" y="61.19" width="298.3" height="417.62"/>
+  <line class="cls-2" x1="120.85" y1="61.19" x2="419.15" y2="478.81"/>
+  <line class="cls-2" x1="419.15" y1="61.19" x2="120.85" y2="478.81"/>
+  <text class="cls-1" transform="translate(183.31 90.16)"><tspan x="0" y="0">Radar ESP-32</tspan></text>
+</svg>
