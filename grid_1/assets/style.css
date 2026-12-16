@@ -159,27 +159,24 @@ body {
 }
 .riga-7 {
   animation: avanzaDestra 3s ease-in-out forwards, 
-  muoviGiu 1s ease-in-out 9s forwards;
+  muoviGiu 1s ease-in-out 8s forwards;
 }
 .riga-8 {
   animation: avanzaDestra 3s ease-in-out forwards, 
-  muoviGiu 1s ease-in-out 9.5s forwards;
+  muoviGiu 1s ease-in-out 7.5s forwards;
 }
 .riga-9 {
   animation: avanzaDestra 3s ease-in-out forwards, 
-  muoviGiu 1s ease-in-out 10s forwards;
+  muoviGiu 1s ease-in-out 7s forwards;
 }
 .riga-10 {
   animation: avanzaDestra 3s ease-in-out forwards, 
-  muoviGiu 1s ease-in-out 10.5s forwards;
+  muoviGiu 1s ease-in-out 6.5s forwards;
 }
 .riga-11 {
   animation: avanzaDestra 3s ease-in-out forwards, 
-  muoviGiu 1s ease-in-out 11s forwards;
+  muoviGiu 1s ease-in-out 6s forwards;
 }
-
-
-
 
 @keyframes scendiBasso {
   0% {
@@ -218,42 +215,17 @@ body {
   100% { transform: scaleY(1) translateX(-20px); } /* Resta dentro il bordo sinistro */
 }
 
-.sx-1 {
-  animation: 
-    scendiBasso 3s ease-in-out 1s forwards,
-    dx 2s ease-in-out 6s forwards;
-}
-
-/* 2. Scende dall'alto dopo 3.5s, poi a 6.5s si sposta a destra (nota la 's' dopo 6.5s!) */
-.sx-2 {
-  animation: 
-    scendiBasso 3s ease-in-out 3s forwards,
-    dx 2.5s ease-in-out 6.5s forwards;
-}
-
-.sx-3 {
-  animation: 
-    scendiBasso 3s ease-in-out 1s forwards,
-    dx 3s ease-in-out 7s forwards;
-}
-.sx-4 {
-  animation: 
-    scendiBasso 3s ease-in-out 3s forwards,
-    dx 3.5s ease-in-out 7.5s forwards;
-}
-.sx-5 {
-  animation: 
-    scendiBasso 3s ease-in-out 3s forwards,
-    sx 4 ease-in-out 8s forwards;
-}
-.sx-6 {
-  animation: 
-    scendiBasso 3s ease-in-out 3s forwards,
-    sx 3s ease-in-out 9s forwards;
-}
-
-.sx-7 {
-  animation: 
-    scendiBasso 3s ease-in-out 3s forwards,
-    sx 4.5s ease-in-out 8.5s forwards;
-}
+  .sx-1 { animation: scendiBasso 3s ease-in-out 3s forwards, 
+    dx 2s ease-in-out 6s forwards; }
+  .sx-2 { animation: scendiBasso 3s ease-in-out 3s forwards, 
+    dx 2s ease-in-out 6.5s forwards; }
+  .sx-3 { animation: scendiBasso 3s ease-in-out 3s forwards, 
+    dx 2s ease-in-out 7s forwards; }
+  .sx-4 { animation: scendiBasso 3s ease-in-out 3s forwards, 
+    dx 2s ease-in-out 7.5s forwards; }
+  .sx-5 { animation: scendiBasso 3s ease-in-out 3s forwards, 
+    sx 2s ease-in-out 7s forwards; }
+  .sx-6 { animation: scendiBasso 3s ease-in-out 3s forwards, 
+    sx 2s ease-in-out 6.5s forwards; }
+  .sx-7 { animation: scendiBasso 3s ease-in-out 3s forwards, 
+    sx 2s ease-in-out 6s forwards; }
