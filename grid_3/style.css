@@ -302,12 +302,12 @@ body {
 /* Ogni cella ha sfondo bianco e copre il nero tranne nei 1px di gap */
 .cell {
   background-color: #ffffff;
+
 }
 
 .color{
   background-color: #000000;
-  border-bottom: 1px solid #fff;
-  border-top: 1px solid #fff;
+  
 }
 
 .spostV{
