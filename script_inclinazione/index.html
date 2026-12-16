@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+		<title>AI / 3: Gravity Tilt</title>
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<header id="info">
+			<p class="title">AI / 3</p>
+			<p class="title">Gravity Tilt</p>
+			<p>Name Surname, Name Surname</p>
+			<p>Dec 16, 2026</p>
+			<p id="statusValue">Caricamento...</p>
+			<button id="enableSensor" style="display: none; margin-top: 8px;">Attiva Sensore</button>
+		</header>
+		<div class="stage">
+			<div class="frame">
+				<span class="crop tl"></span>
+				<span class="crop tr"></span>
+				<span class="crop bl"></span>
+				<span class="crop br"></span>
+				<div id="sheet">
+					<div class="word">Unica</div>
+					<div class="word">77</div>
+					<div class="word">Isia</div>
+					<div class="word">U(nica)</div>
+				</div>
+			</div>
+		</div>
+		<div id="cam">
+			<video id="webcam" autoplay muted playsinline></video>
+			<canvas id="overlay"></canvas>
+		</div>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.11.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.11.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.11.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/face-landmarks-detection@1.0.2"></script>
+		<script src="script.js"></script>
+	</body>
+</html>

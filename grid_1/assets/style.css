@@ -93,7 +93,7 @@ body {
   40%  { transform: scaleX(1) translate(0px, 0px); }   /* Aspettano che scendano le verticali */
   50%  { transform: scaleX(1) translate(0px, -20px); } /* Si spostano */
   55%  { transform: scaleX(1) translate(0px, -20px); } /* RESTANO FERME (50% -> 85%) */
-  95%  { transform: scaleX(1) translate(70vw, -20px); }/* Escono */
+  75%  { transform: scaleX(1) translate(70vw, -20px); }/* Escono */
   100% { transform: scaleX(1) translate(70vw, -20px); }
 }
 
@@ -103,7 +103,7 @@ body {
   40%  { transform: scaleX(1) translate(0px, 0px); }
   50%  { transform: scaleX(1) translate(0px, 20px); }
   55%  { transform: scaleX(1) translate(0px, 20px); }
-  95%  { transform: scaleX(1) translate(70vw, 20px); }
+  75%  { transform: scaleX(1) translate(70vw, 20px); }
   100% { transform: scaleX(1) translate(70vw, 20px); }
 }
 
@@ -111,7 +111,7 @@ body {
   0%   { transform: scaleX(0) translate(0px, 0px); }
   20%  { transform: scaleX(1) translate(0px, 0px); }
   55%  { transform: scaleX(1) translate(0px, 0px); }
-  95%  { transform: scaleX(1) translate(70vw, 0px); }
+  75%  { transform: scaleX(1) translate(70vw, 0px); }
   100% { transform: scaleX(1) translate(70vw, 0px); }
 }
 
