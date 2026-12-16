@@ -172,6 +172,14 @@ body {
   padding-left: 10px;
 }
 
+.unica4 {
+  color: black;
+  font-family: unicaVar;
+  font-size: 100px;
+  font-variation-settings: "wght" var(--wght), "wdth" var(--wdth), "ital" var(--ital);
+  margin: 0px;
+  padding-left: 10px;
+}
 .unica3 {
   color: black;
   font-family: unicaVar;
@@ -380,8 +388,21 @@ body {
   to   { transform: translateY(-50%); } /* Scorre fino a metà/fine e torna indietro */
 }
 @keyframes heightt {
-  from {height: 20%; }
-  to   {height: 75%; } /* Scorre fino a metà/fine e torna indietro */
+  from {height: 50%; }
+  to   {height: 87%; } /* Scorre fino a metà/fine e torna indietro */
+}
+@keyframes widthh {
+  from {width: 20%; }
+  to   {width: 80%; } /* Scorre fino a metà/fine e torna indietro */
+}
+@keyframes widthhInv {
+  from {width: 80%; }
+  to   {width: 20%; } /* Scorre fino a metà/fine e torna indietro */
+}
+
+@keyframes nastro {
+  from { transform: translate3d(0, 0, 0);}
+  to { transform: translate3d(-100%, 0, 0);}
 }
 
 
@@ -414,6 +435,8 @@ body {
   margin: 0px;
   padding-left: 10px;
 }
+
+
 
 
 
@@ -601,8 +624,6 @@ body {
   justify-content: space-between;
 }
 
-
-
 .row4 {
   display: flex;
   flex-direction: row;
@@ -643,17 +664,89 @@ body {
     margin-left: none;
 }
 
-.item3 {
-  padding: 10px;
+.item3cont {
+  display: flex;
+
+  width: 100%;
   height: 100%;
-  border-top: 1px solid black;
+  overflow: hidden;
 }
-.item4 {
-  padding: 10px;
-  height: 10%;
-  border-top: 1px solid black;
+
+.scrollone {
+  display: flex;
+  flex-direction: row;
+  width: max-content;
+}
+
+.gruppo {
+  display: flex;
+  flex-direction: row;
   flex-shrink: 0;
-  animation: heightt 1s infinite cubic-bezier(0.99, 0.2, 0.2, 0.99) alternate ;
+  gap: 10px;
+  padding-right: 10px; /* Identico al gap, così la giunzione tra Gruppo 1 e Gruppo 2 è esatta */
+  will-change: transform;
+  animation: nastro 1s cubic-bezier(0.99, 0.2, 0.2, 0.99) infinite;
+}
+
+.item3 {
+  border-top: 1px solid black;
+  height: 100%;
+  width: 101px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.item4cont {
+  position: relative; /* Ancoraggio fisso per il testo interno */
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  border-top: 1px solid black;
+  border-bottom: 1px solid black;
+  flex-shrink: 0;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  overflow: hidden;
+  animation: heightt 1s infinite cubic-bezier(0.99, 0.2, 0.2, 0.99) alternate;
+ 
+}
+
+.item4 {
+  position: relative;
+  height: 100%;
+  width: 20%;
+  border-right: 1px solid black;
+  overflow: hidden;
+  animation: widthh 1s infinite cubic-bezier(0.99, 0.2, 0.2, 0.99) alternate;
+}
+
+.item5 {
+  position: relative;
+  height: 100%;
+  width: 80%;
+  overflow: hidden;
+  animation: widthhInv 1s infinite cubic-bezier(0.99, 0.2, 0.2, 0.99) alternate;
+}
+
+/* La parola resta immobile al centro di .item4cont mentre i contenitori la tagliano */
+.item4 .parola-fissa {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-15%, -50%);
+  white-space: nowrap;
+}
+
+.item5 .parola-fissa {
+  position: absolute;
+  right: 50%;
+  top: 50%;
+  transform: translate(15%, -50%);
+  white-space: nowrap;
 }
 
 .item-lft {
