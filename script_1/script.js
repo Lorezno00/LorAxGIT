@@ -11,6 +11,14 @@ let slot1 = { pos: null, missed: 0 };
 let slot2 = { pos: null, missed: 0 };
 const MAX_MISSED_FRAMES = 25;
 
+// Salva il carattere iniziale di ogni singolo .glyph dell'HTML
+const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+const DIGITS = "0123456789";
+const initialChars = Array.from(glyph).map((el) => el.textContent.trim());
+let stepOffset = 0;
+let lastLetterStep = 0;
+const LETTER_STEP_MS = 90;
+
 function distance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
@@ -34,6 +42,14 @@ function drawFace(points, role) {
   ctx.beginPath();
   ctx.moveTo(points[33].x, points[33].y);
   ctx.lineTo(points[263].x, points[263].y);
+  ctx.stroke();
+
+  // Linea apertura bocca (bianca): labbro sup 13 -> labbro inf 14
+  ctx.strokeStyle = "white";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(points[13].x, points[13].y);
+  ctx.lineTo(points[14].x, points[14].y);
   ctx.stroke();
 
   if (role === 1) {
@@ -161,9 +177,11 @@ async function detect() {
       let weight = 100;
       let italic = 0;
       let width = 62;
+      let isScrolling = false;
+      let isUppercase = false;
       let statusParts = [];
 
-      // --- VOLTO 1 (primo entrato): PESO (DX) + ITALIC (SX) ---
+      // --- VOLTO 1 (primo entrato): PESO (DX) + ITALIC (SX) + SCORRIMENTO BOCCA ---
       if (face1) {
         const p1 = face1.keypoints;
         const eyeSpan1 = distance(p1[33], p1[263]);
@@ -182,13 +200,19 @@ async function detect() {
         weight = map(dxSignal, 0.085, 0.105, 100, 900);
         italic = map(sxSignal, 0.085, 0.095, 0, 1);
 
-        statusParts.push(`F1 -> W:${Math.round(weight)} (${dxSignal.toFixed(3)}) I:${italic.toFixed(2)} (${sxSignal.toFixed(3)})`);
+        // Bocca Faccia 1: aperta -> scorre lettere e numeri
+        const mouthOpen1 = distance(p1[13], p1[14]) / eyeSpan1;
+        isScrolling = mouthOpen1 > 0.14;
+
+        statusParts.push(
+          `F1 -> W:${Math.round(weight)} (${dxSignal.toFixed(3)}) I:${italic.toFixed(2)} (${sxSignal.toFixed(3)}) M:${mouthOpen1.toFixed(2)}`,
+        );
         drawFace(p1, 1);
       } else {
         statusParts.push("F1 -> no face");
       }
 
-      // --- VOLTO 2 (secondo entrato): SOLO WIDTH ---
+      // --- VOLTO 2 (secondo entrato): SOLO WIDTH + MAIUSCOLE/MINUSCOLE BOCCA ---
       if (face2) {
         const p2 = face2.keypoints;
         const eyeSpan2 = distance(p2[33], p2[263]);
@@ -199,19 +223,53 @@ async function detect() {
 
         width = map(bothLift, 0.190, 0.240, 62, 100);
 
-        statusParts.push(`F2 -> Wd:${Math.round(width)} (${bothLift.toFixed(3)})`);
+        // Bocca Faccia 2: aperta -> maiuscolo, chiusa -> minuscolo
+        const mouthOpen2 = distance(p2[13], p2[14]) / eyeSpan2;
+        isUppercase = mouthOpen2 > 0.14;
+
+        statusParts.push(
+          `F2 -> Wd:${Math.round(width)} (${bothLift.toFixed(3)}) M:${mouthOpen2.toFixed(2)}`,
+        );
         drawFace(p2, 2);
       } else {
         statusParts.push("F2 -> no face");
       }
 
+      // Incrementa il contatore di scorrimento finché Faccia 1 ha la bocca aperta
+      if (isScrolling) {
+        const now = performance.now();
+        if (now - lastLetterStep >= LETTER_STEP_MS) {
+          stepOffset += 1;
+          lastLetterStep = now;
+        }
+      }
+
       const settings = `"ital" ${italic.toFixed(2)}, "wdth" ${width.toFixed(1)}, "wght" ${Math.round(weight)}`;
 
-      glyph.forEach((el) => {
+      glyph.forEach((el, i) => {
+        const orig = initialChars[i];
+        const lowerOrig = orig.toLowerCase();
+        const alphaIdx = ALPHABET.indexOf(lowerOrig);
+        const digitIdx = DIGITS.indexOf(orig);
+
+        if (alphaIdx !== -1) {
+          // Lettera: avanza su a-z dal carattere iniziale
+          const nextChar = ALPHABET[(alphaIdx + stepOffset) % ALPHABET.length];
+          el.textContent = isUppercase ? nextChar.toUpperCase() : nextChar;
+        } else if (digitIdx !== -1) {
+          // Numero: avanza su 0-9 dal numero iniziale (7 -> 8 -> 9 -> 0...)
+          el.textContent = DIGITS[(digitIdx + stepOffset) % DIGITS.length];
+        } else {
+          // Simboli come "/" restano invariati
+          el.textContent = orig;
+        }
+
         el.style.fontVariationSettings = settings;
       });
 
-      weightEl.textContent = statusParts.join(" | ");
+      if (weightEl) {
+        weightEl.textContent = statusParts.join(" | ");
+      }
     } catch (err) {
       console.warn("Errore frame:", err);
     } finally {
@@ -224,7 +282,7 @@ async function detect() {
 
 async function start() {
   try {
-    weightEl.textContent = "Loading model...";
+    if (weightEl) weightEl.textContent = "Loading model...";
     await tf.setBackend("webgl");
     await tf.ready();
 
@@ -244,7 +302,7 @@ async function start() {
     canvas.height = video.videoHeight;
     detect();
   } catch (error) {
-    weightEl.textContent = "Error: " + error.message;
+    if (weightEl) weightEl.textContent = "Error: " + error.message;
   }
 }
 
