@@ -134,37 +134,48 @@ body {
 }
 
 .riga-1 {
-  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 6s forwards;
+  animation: avanzaDestra 3s ease-in-out forwards, 
+  muoviSu 1s ease-in-out 6s forwards;
 }
 .riga-2 {
-  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 6.5s forwards;
+  animation: avanzaDestra 3s ease-in-out forwards, 
+  muoviSu 1s ease-in-out 6.5s forwards;
 }
 .riga-3 {
-  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 7s forwards;
+  animation: avanzaDestra 3s ease-in-out forwards, 
+  muoviSu 1s ease-in-out 7s forwards;
 }
 .riga-4 {
-  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 7.5s forwards;
+  animation: avanzaDestra 3s ease-in-out forwards, 
+  muoviSu 1s ease-in-out 7.5s forwards;
 }
 .riga-5 {
-  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 8s forwards;
+  animation: avanzaDestra 3s ease-in-out forwards, 
+  muoviSu 1s ease-in-out 8s forwards;
 }
 .riga-6 {
-  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 8.5s forwards;
+  animation: avanzaDestra 3s ease-in-out forwards, 
+  muoviSu 1s ease-in-out 8.5s forwards;
 }
 .riga-7 {
-  animation: avanzaDestra 3s ease-in-out forwards, muoviGiu 1s ease-in-out 9s forwards;
+  animation: avanzaDestra 3s ease-in-out forwards, 
+  muoviGiu 1s ease-in-out 9s forwards;
 }
 .riga-8 {
-  animation: avanzaDestra 3s ease-in-out forwards, muoviGiu 1s ease-in-out 9.5s forwards;
+  animation: avanzaDestra 3s ease-in-out forwards, 
+  muoviGiu 1s ease-in-out 9.5s forwards;
 }
 .riga-9 {
-  animation: avanzaDestra 3s ease-in-out forwards, muoviGiu 1s ease-in-out 10s forwards;
+  animation: avanzaDestra 3s ease-in-out forwards, 
+  muoviGiu 1s ease-in-out 10s forwards;
 }
 .riga-10 {
-  animation: avanzaDestra 3s ease-in-out forwards, muoviGiu 1s ease-in-out 10.5s forwards;
+  animation: avanzaDestra 3s ease-in-out forwards, 
+  muoviGiu 1s ease-in-out 10.5s forwards;
 }
 .riga-11 {
-  animation: avanzaDestra 3s ease-in-out forwards, muoviGiu 1s ease-in-out 11s forwards;
+  animation: avanzaDestra 3s ease-in-out forwards, 
+  muoviGiu 1s ease-in-out 11s forwards;
 }
 
 
@@ -215,6 +226,27 @@ body {
 
 /* 2. Scende dall'alto dopo 3.5s, poi a 6.5s si sposta a destra (nota la 's' dopo 6.5s!) */
 .sx-2 {
+  animation: 
+    scendiBasso 3s ease-in-out 3s forwards,
+    dx 2.5s ease-in-out 6.5s forwards;
+}
+
+.sx-3 {
+  animation: 
+    scendiBasso 3s ease-in-out 3s forwards,
+    dx 3s ease-in-out 7s forwards;
+}
+.sx-4 {
+  animation: 
+    scendiBasso 3s ease-in-out 3s forwards,
+    dx 3.5s ease-in-out 7.5s forwards;
+}
+.sx-5 {
+  animation: 
+    scendiBasso 3s ease-in-out 3s forwards,
+    dx 4 ease-in-out 8s forwards;
+}
+.sx-6 {
   animation: 
     scendiBasso 3s ease-in-out 3s forwards,
     dx 2.5s ease-in-out 6.5s forwards;
