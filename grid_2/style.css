@@ -227,32 +227,32 @@ body {
 .tl {
   left: 0;
   top: -18px;
-  border-right: 1px solid #8a8a8a;
-  border-bottom: 1px solid #8a8a8a;
+  border-right: 1px solid black;
+  border-bottom: 1px solid black;
   transform: translateX(-100%);
 }
 
 .tr {
   right: 0;
   top: -18px;
-  border-left: 1px solid #8a8a8a;
-  border-bottom: 1px solid #8a8a8a;
+  border-left: 1px solid black;
+  border-bottom: 1px solid black;
   transform: translateX(100%);
 }
 
 .bl {
   left: 0;
   bottom: -18px;
-  border-right: 1px solid #8a8a8a;
-  border-top: 1px solid #8a8a8a;
+  border-right: 1px solid black;
+  border-top: 1px solid black;
   transform: translateX(-100%);
 }
 
 .br {
   right: 0;
   bottom: -18px;
-  border-left: 1px solid #8a8a8a;
-  border-top: 1px solid #8a8a8a;
+  border-left: 1px solid black;
+  border-top: 1px solid black;
   transform: translateX(100%);
 }
 
@@ -300,7 +300,74 @@ body {
 /* FONT */
 
 /* GRID */
-
+.l1 {
+  position: absolute;
+  top:-50%;
+  left: 20%;
+  height: 200%;
+  border-left: 1px solid black;
+  animation: rl1 1s cubic-bezier(0.2, 0.9, 0.9, 0.2) infinite alternate;
+}
+.l2 {
+  position: absolute;
+  top:-50%;
+  left: 40%;
+  height: 200%;
+  border-left: 1px solid black;
+  animation: rl2 1s cubic-bezier(0.2, 0.9, 0.9, 0.2) infinite alternate;
+}
+.l3 {
+  position: absolute;
+  top:-50%;
+  right: 20%;
+  height: 200%;
+  border-left: 1px solid black;
+  animation: rl3 1s cubic-bezier(0.2, 0.9, 0.9, 0.2) infinite alternate;
+}
+.l4 {
+  position: absolute;
+  top:-50%;
+  right: 40%;
+  height: 200%;
+  border-left: 1px solid black;
+  animation: rl4 1s cubic-bezier(0.2, 0.9, 0.9, 0.2) infinite alternate;
+}
+.r1 {
+  position: absolute;
+  left: -50%;
+  top:20%;
+  width: 200%;
+  height: 1px;
+  border-bottom: 1px solid black;
+  animation: rr1 1s cubic-bezier(0.2, 0.9, 0.9, 0.2) infinite alternate;
+}
+.r2 {
+  position: absolute;
+  top:40%;
+  left: -50%;
+  width: 200%;
+  height: 1px;
+  border-bottom: 1px solid black;
+  animation: rr2 1s cubic-bezier(0.2, 0.9, 0.9, 0.2) infinite alternate;
+}
+.r3 {
+  position: absolute;
+  left: -50%;
+  bottom: 20%;
+  width: 200%;
+  height: 1px;
+  border-bottom: 1px solid black;
+  animation: rr3 1s cubic-bezier(0.2, 0.9, 0.9, 0.2) infinite alternate;
+}
+.r4 {
+  position: absolute;
+  left: -50%;
+  bottom: 40%;
+  width: 200%;
+  height: 1px;
+  border-bottom: 1px solid black;
+  animation: rr4 1s cubic-bezier(0.2, 0.9, 0.9, 0.2) infinite alternate;
+}
 /* GRID */
 
 /* FLEX */
