@@ -220,7 +220,7 @@ body {
 
 .sx-1 {
   animation: 
-    scendiBasso 3s ease-in-out 3s forwards,
+    scendiBasso 3s ease-in-out 1s forwards,
     dx 2s ease-in-out 6s forwards;
 }
 
@@ -233,7 +233,7 @@ body {
 
 .sx-3 {
   animation: 
-    scendiBasso 3s ease-in-out 3s forwards,
+    scendiBasso 3s ease-in-out 1s forwards,
     dx 3s ease-in-out 7s forwards;
 }
 .sx-4 {
@@ -244,21 +244,16 @@ body {
 .sx-5 {
   animation: 
     scendiBasso 3s ease-in-out 3s forwards,
-    dx 4 ease-in-out 8s forwards;
+    sx 4 ease-in-out 8s forwards;
 }
 .sx-6 {
   animation: 
     scendiBasso 3s ease-in-out 3s forwards,
-    dx 2.5s ease-in-out 6.5s forwards;
+    sx 3s ease-in-out 9s forwards;
 }
 
 .sx-7 {
   animation: 
     scendiBasso 3s ease-in-out 3s forwards,
     sx 4.5s ease-in-out 8.5s forwards;
-}
-.sx-8 {
-  animation: 
-    scendiBasso 3s ease-in-out 3s forwards,
-    sx 4s ease-in-out 7s forwards;
 }
