@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+		<title>AI / 3: Grid Snap 4x8</title>
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<header id="info">
+			<p class="title">AI / 3</p>
+			<p class="title">Grid Snap 4×8</p>
+			<p>Name Surname, Name Surname</p>
+			<p>Dec 10, 2026</p>
+			<p id="weightValue">Loading...</p>
+		</header>
+		<div class="stage">
+			<div class="frame">
+				<span class="crop tl"></span>
+				<span class="crop tr"></span>
+				<span class="crop bl"></span>
+				<span class="crop br"></span>
+				<div id="sheet">
+					<div class="grid-bg" id="gridBg"></div>
+					<div class="word" data-col="0" data-row="0">Unica</div>
+					<div class="word" data-col="3" data-row="0">77</div>
+					<div class="word" data-col="0" data-row="7">Isia</div>
+					<div class="word" data-col="3" data-row="7">U(nica)</div>
+				</div>
+			</div>
+		</div>
+		<div id="cam">
+			<video id="webcam" autoplay muted playsinline></video>
+			<canvas id="overlay"></canvas>
+		</div>
+
+		<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.11.0"></script>
+		<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.11.0"></script>
+		<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.11.0"></script>
+		<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240"></script>
+		<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/hand-pose-detection@2.0.0"></script>
+		<script src="script.js"></script>
+	</body>
+</html>
