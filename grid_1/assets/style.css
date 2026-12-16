@@ -145,34 +145,35 @@ body {
   100% { transform: scaleY(1) translate(0px, 75vh); }
 }
 
-/* APPLICAZIONE ALLE RIGHE (15 secondi totali a ciclo, infinite = loop automatico) */
-.riga-1  { animation: cicloRigaSu  15s ease-in-out 0s infinite; }
-.riga-2  { animation: cicloRigaSu  15s ease-in-out 0s infinite; }
-.riga-3  { animation: cicloRigaSu  15s ease-in-out 0s infinite; }
-.riga-4  { animation: cicloRigaSu  15s ease-in-out 0s infinite; }
-.riga-5  { animation: cicloRigaSu  15s ease-in-out 0s infinite; }
-.riga-6  { animation: cicloRigaSu  15s ease-in-out 0s infinite; }
+/* APPLICAZIONE ALLE RIGHE (10 secondi totali a ciclo, infinite = loop automatico) */
+/* APPLICAZIONE ALLE RIGHE (5 secondi totali) */
+.riga-1  { animation: cicloRigaSu  5s ease-in-out 0s infinite; }
+.riga-2  { animation: cicloRigaSu  5s ease-in-out 0s infinite; }
+.riga-3  { animation: cicloRigaSu  5s ease-in-out 0s infinite; }
+.riga-4  { animation: cicloRigaSu  5s ease-in-out 0s infinite; }
+.riga-5  { animation: cicloRigaSu  5s ease-in-out 0s infinite; }
+.riga-6  { animation: cicloRigaSu  5s ease-in-out 0s infinite; }
 
-.riga-7  { animation: cicloRigaGiu 15s ease-in-out 0s infinite; }
-.riga-8  { animation: cicloRigaGiu 15s ease-in-out 0s infinite; }
-.riga-9  { animation: cicloRigaGiu 15s ease-in-out 0s infinite; }
-.riga-10 { animation: cicloRigaGiu 15s ease-in-out 0s infinite; }
-.riga-11 { animation: cicloRigaGiu 15s ease-in-out 0s infinite; }
+.riga-7  { animation: cicloRigaGiu 5s ease-in-out 0s infinite; }
+.riga-8  { animation: cicloRigaGiu 5s ease-in-out 0s infinite; }
+.riga-9  { animation: cicloRigaGiu 5s ease-in-out 0s infinite; }
+.riga-10 { animation: cicloRigaGiu 5s ease-in-out 0s infinite; }
+.riga-11 { animation: cicloRigaGiu 5s ease-in-out 0s infinite; }
 
-/* APPLICAZIONE ALLE COLONNE (15 secondi totali a ciclo, infinite = loop automatico) */
-.sx-1 { animation: cicloColonnaDx 15s ease-in-out 0.5s infinite; }
-.sx-2 { animation: cicloColonnaDx 15s ease-in-out 0.5s infinite; }
-.sx-3 { animation: cicloColonnaDx 15s ease-in-out 0.5s infinite; }
-.sx-4 { animation: cicloColonnaDx 15s ease-in-out 0.5s infinite; }
+/* APPLICAZIONE ALLE COLONNE (5 secondi totali) */
+.sx-1 { animation: cicloColonnaDx 5s ease-in-out 0.17s infinite; }
+.sx-2 { animation: cicloColonnaDx 5s ease-in-out 0.17s infinite; }
+.sx-3 { animation: cicloColonnaDx 5s ease-in-out 0.17s infinite; }
+.sx-4 { animation: cicloColonnaDx 5s ease-in-out 0.17s infinite; }
 
-.sx-5 { animation: cicloColonnaSx 15s ease-in-out 0.5s infinite; }
-.sx-6 { animation: cicloColonnaSx 15s ease-in-out 0.5s infinite; }
-.sx-7 { animation: cicloColonnaSx 15s ease-in-out 0.5s infinite; }
+.sx-5 { animation: cicloColonnaSx 5s ease-in-out 0.17s infinite; }
+.sx-6 { animation: cicloColonnaSx 5s ease-in-out 0.17s infinite; }
+.sx-7 { animation: cicloColonnaSx 5s ease-in-out 0.17s infinite; }
 
 .riga-fissa {
-  animation: rigaFix 15s ease-in-out 0s infinite;
+  animation: rigaFix 5s ease-in-out 0s infinite;
 }
 
 .colonna-fissa {
-  animation: colonnaFix 15s ease-in-out 0.5s infinite;
+  animation: colonnaFix 5s ease-in-out 0.17s infinite;
 }
