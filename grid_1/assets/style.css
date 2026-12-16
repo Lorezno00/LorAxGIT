@@ -1,0 +1,232 @@
+/* 1. IMPOSTAZIONI BASE E FONT */
+* {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #dddddd;
+  color: #6d6d6d;
+  touch-action: none;
+}
+
+/* 2. TESTATA IN ALTO A SINISTRA */
+.title {
+  font-weight: bold;
+}
+
+#info {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  margin: 0;
+  line-height: 14px;
+}
+
+#info p {
+  margin: 0;
+}
+
+/* 3. CENTRATURA E PROPORZIONI DEL FOGLIO (7:10) */
+.stage {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.frame {
+  position: relative;
+  height: min(60vh, calc((100vw - 80px) * 10 / 7));
+  max-height: 60vh;
+  aspect-ratio: 7 / 10;
+}
+
+@media (max-width: 768px) {
+  .frame {
+    width: min(70vw, calc(60vh * 7 / 10));
+    max-width: 70vw;
+    height: auto;
+  }
+}
+
+/* 4. LA CANVAS BIANCA */
+#sheet {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 5. CROCETTE DI REGISTRO AI 4 ANGOLI */
+.crop {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.tl {
+  left: 0;
+  top: -18px;
+  border-right: 1px solid #8a8a8a;
+  border-bottom: 1px solid #8a8a8a;
+  transform: translateX(-100%);
+}
+
+.tr {
+  right: 0;
+  top: -18px;
+  border-left: 1px solid #8a8a8a;
+  border-bottom: 1px solid #8a8a8a;
+  transform: translateX(100%);
+}
+
+.bl {
+  left: 0;
+  bottom: -18px;
+  border-right: 1px solid #8a8a8a;
+  border-top: 1px solid #8a8a8a;
+  transform: translateX(-100%);
+}
+
+.br {
+  right: 0;
+  bottom: -18px;
+  border-left: 1px solid #8a8a8a;
+  border-top: 1px solid #8a8a8a;
+  transform: translateX(100%);
+}
+
+/* LINEE */
+.linea-w {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: #000000;
+  transform-origin: left;
+  animation: avanzaDestra 3s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+.linea-h {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background-color: #000000;
+  transform-origin: top;
+  transform: scaleY(0); /* Nascoste mentre avanzano le orizzontali */
+  animation: scendiBasso 3s cubic-bezier(0.45, 0, 0.55, 1) 3s forwards;
+}
+
+@keyframes muoviSu {
+  100% { transform: translateY(-20px); }
+}
+
+@keyframes muoviGiu {
+  100% { transform: translateY(30px); }
+}
+
+.riga-1 {
+  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 6s forwards;
+}
+.riga-2 {
+  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 6.5s forwards;
+}
+.riga-3 {
+  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 7s forwards;
+}
+.riga-4 {
+  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 7.5s forwards;
+}
+.riga-5 {
+  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 8s forwards;
+}
+.riga-6 {
+  animation: avanzaDestra 3s ease-in-out forwards, muoviSu 1s ease-in-out 8.5s forwards;
+}
+.riga-7 {
+  animation: avanzaDestra 3s ease-in-out forwards, muoviGiu 1s ease-in-out 9s forwards;
+}
+.riga-8 {
+  animation: avanzaDestra 3s ease-in-out forwards, muoviGiu 1s ease-in-out 9.5s forwards;
+}
+.riga-9 {
+  animation: avanzaDestra 3s ease-in-out forwards, muoviGiu 1s ease-in-out 10s forwards;
+}
+.riga-10 {
+  animation: avanzaDestra 3s ease-in-out forwards, muoviGiu 1s ease-in-out 10.5s forwards;
+}
+.riga-11 {
+  animation: avanzaDestra 3s ease-in-out forwards, muoviGiu 1s ease-in-out 11s forwards;
+}
+
+
+
+
+@keyframes scendiBasso {
+  0% {
+    transform: scaleY(0);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+@keyframes avanzaDestra {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes muoviSu {
+  0%   { transform: scaleX(1) translateY(0); }
+  100% { transform: scaleX(1) translateY(-12px); } /* Spostamento più contenuto */
+}
+
+@keyframes muoviGiu {
+  0%   { transform: scaleX(1) translateY(0); }
+  100% { transform: scaleX(1) translateY(12px); }
+}
+
+@keyframes dx {
+  0%   { transform: scaleY(1) translateX(0); }
+  100% { transform: scaleY(1) translateX(20px); }
+}
+
+@keyframes sx {
+  0%   { transform: scaleY(1) translateX(0); }
+  100% { transform: scaleY(1) translateX(-20px); } /* Resta dentro il bordo sinistro */
+}
+
+.sx-1 {
+  animation: 
+    scendiBasso 3s ease-in-out 3s forwards,
+    dx 2s ease-in-out 6s forwards;
+}
+
+/* 2. Scende dall'alto dopo 3.5s, poi a 6.5s si sposta a destra (nota la 's' dopo 6.5s!) */
+.sx-2 {
+  animation: 
+    scendiBasso 3s ease-in-out 3s forwards,
+    dx 2.5s ease-in-out 6.5s forwards;
+}
+
+.sx-7 {
+  animation: 
+    scendiBasso 3s ease-in-out 3s forwards,
+    sx 4.5s ease-in-out 8.5s forwards;
+}
+.sx-8 {
+  animation: 
+    scendiBasso 3s ease-in-out 3s forwards,
+    sx 4s ease-in-out 7s forwards;
+}
