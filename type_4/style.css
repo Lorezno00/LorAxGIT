@@ -1,7 +1,7 @@
 /* il font variabile Unica: l'asse wght è lo spessore, da 100 a 900 */
 @font-face {
   font-family: "Unica Var";
-  src: url("unica.woff2") format("woff2");
+  src: url("../font/unica.woff2") format("woff2");
   font-weight: 1 1000;
   font-style: normal;
 }
@@ -62,7 +62,7 @@ body {
 #sheet {
   width: 100%;
   height: 100%;
-  background: #ffffff;
+  background: #000000;
   position: relative;
   overflow: hidden;
 }
@@ -80,46 +80,52 @@ body {
 }
 
 .cell {
-  width: calc(100% / 4);
-  height: 25%;
+  width: 100%;
+  height: 20%;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: left;
+  justify-content: left;
 
   /* il bordo bianco: solo a destra e in basso, così tra due celle c'è una linea sola */
-  /* border-right: 5px solid #fff;
-  border-bottom: 5px solid #fff; */
-  border: 2px solid rgb(0, 0, 0);
-
-  animation: cella 1s ease-in-out infinite alternate;
+  border-bottom: 1px dashed #ffffff;
 }
+.cell1 {
+  width: 100%;
+  height: 20%;
+  display: flex;
+  align-items: left;
+  justify-content: left;
 
-@keyframes cella {
-  from{scale: 0; translate: 0px};
-  to{scale:8; translate: 20px};
-} 
+  /* il bordo bianco: solo a destra e in basso, così tra due celle c'è una linea sola */
+  border-bottom: 1px dashed #ffffff;
+  border-top: 1px dashed #ffffff;
+}
 
 /* la lettera dentro la cella */
 .glyph {
-  color: #000000;
-  font-size: 2vw; /* 12% della larghezza del foglio */
+  color: #ffffff;
+  font-size: 100px; /* 12% della larghezza del foglio */
   line-height: 1;
   font-family: "Unica Var", "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-variation-settings: "wght" 100;
 
   /* nome, durata, andamento, ripetizione infinita, avanti e indietro */
-  animation: corpo 1s ease-in-out infinite alternate;
+  animation: weight 1s ease-out infinite alternate;
 
   /* l'onda: ogni lettera parte un po' prima della precedente.
      --i è il numero della lettera (A = 0, B = 1 ...), 0.1s è il ritardo tra una e l'altra */
-  /* animation-delay: calc(var(--i) * -0.3s); */
+  animation-delay: calc(var(--i) * -0.1s);
 }
 
 /* a 0% la lettera è sottile, al 100% è grassetto; poi torna indietro da sola */
-@keyframes corpo {
-  from { scale: 0; font-variation-settings: "wght" 100;}
-  to   { scale: 10; font-variation-settings: "wght" 900;}
+@keyframes weight {
+  from { transform: translateX(0%); font-variation-settings: "ital" 0; }
+  to   { transform: translateX(100%); font-variation-settings: "ital" 1; }
 }
+
+
+
+
 
 /* gli angoli del foglio */
 
