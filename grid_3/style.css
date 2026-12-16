@@ -256,78 +256,6 @@ body {
   transform: translateX(100%);
 }
 
-/* ANIMAZIONE */
-/* @keyframes move-grid {
-    0%{ grid-template-rows: 1fr 1fr 1fr 1fr 1fr 1fr;}
-    20%{ grid-template-rows: 0.25fr 1fr 1fr 1fr 1fr 1fr;}
-    40%{ grid-template-rows: 0.25fr 0.25fr 1fr 1fr 1fr 1fr;}
-    60%{ grid-template-rows: 0.25fr 0.25fr 0.25fr 1fr 1fr 1fr;}
-    80%{ grid-template-rows: 0.25fr 0.25fr 0.25fr 0.25fr 1fr 1fr;}
-    100%{ grid-template-rows: 0.25fr 0.25fr 0.25fr 0.25fr 0.25fr 1fr;} 
-} */
-@keyframes move-grid-rows {
-  0%   { grid-template-rows: 2.25fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr; }
-  11%  { grid-template-rows: 1fr 2.25fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr; }
-  22%  { grid-template-rows: 1fr 1fr 2.25fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr; }
-  33%  { grid-template-rows: 1fr 1fr 1fr 2.25fr 1fr 1fr 1fr 1fr 1fr 1fr; }
-  44%  { grid-template-rows: 1fr 1fr 1fr 1fr 2.25fr 1fr 1fr 1fr 1fr 1fr; }
-  55%  { grid-template-rows: 1fr 1fr 1fr 1fr 1fr 2.25fr 1fr 1fr 1fr 1fr; }
-  66%  { grid-template-rows: 1fr 1fr 1fr 1fr 1fr 1fr 2.25fr 1fr 1fr 1fr; }
-  77%  { grid-template-rows: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 2.25fr 1fr 1fr; }
-  88%  { grid-template-rows: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 2.25fr 1fr; }
-  100% { grid-template-rows: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 2.25fr; }
-}
-@keyframes move-grid-columns {
-  0%   { grid-template-columns: 2.25fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr; }
-  11%  { grid-template-columns: 1fr 2.25fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr; }
-  22%  { grid-template-columns: 1fr 1fr 2.25fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr; }
-  33%  { grid-template-columns: 1fr 1fr 1fr 2.25fr 1fr 1fr 1fr 1fr 1fr 1fr; }
-  44%  { grid-template-columns: 1fr 1fr 1fr 1fr 2.25fr 1fr 1fr 1fr 1fr 1fr; }
-  55%  { grid-template-columns: 1fr 1fr 1fr 1fr 1fr 2.25fr 1fr 1fr 1fr 1fr; }
-  66%  { grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 2.25fr 1fr 1fr 1fr; }
-  77%  { grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 2.25fr 1fr 1fr; }
-  88%  { grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 2.25fr 1fr; }
-  100% { grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 2.25fr; }
-}
-/* ANIMAZIONE */
-
-/* FONT */
-
-/* FONT */
-
-/* GRID */
-/* .gridmax {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
-    grid-template-rows: 1fr 1fr 1fr 1fr 1fr 1fr;
-    width: 100%;
-    height: 100%;
-    animation: move-grid 1s cubic-bezier(0.99, 0.2, 0.2, 0.99) infinite alternate;
-} */
-.gridmax-rows {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: grid;
-    grid-template-rows: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
-    width: 100%;
-    height: 100%;
-    animation: move-grid-rows 1s cubic-bezier(0.99, 0.2, 0.2, 0.99) infinite alternate;
-}
-.gridmax-columns {
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
-    width: 100%;
-    height: 100%;
-    animation: move-grid-columns 1s cubic-bezier(0.99, 0.2, 0.2, 0.99) infinite alternate;
-}
-
 .item {
     width: 100%;
     height: 100%;
@@ -360,20 +288,51 @@ body {
     border-right: 1px solid black;
     border-left: 1px solid black;
 }
-
-.reverse {
-  animation-direction: alternate-reverse;
-}
-/* GRID */
-
-/* FLEX */
-
-/* FLEX */
-
-.evidenziatore {
-  background-color: aliceblue;
+/* Contenitore unico della griglia: il nero fa da linee interne grazie a gap: 1px */
+.grid {
+  position: absolute;
+  inset: 0;
+  background-color: #000000; /* Colore delle linee */
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+  gap: 1px; /* Spessore delle sole linee interne, senza bordi esterni */
 }
 
-.evidenziatore2 {
-  background-color: rgb(200, 255, 200);
+/* Ogni cella ha sfondo bianco e copre il nero tranne nei 1px di gap */
+.cell {
+  background-color: #ffffff;
 }
+
+.color{
+  background-color: #000000;
+  border-bottom: 1px solid #fff;
+  border-top: 1px solid #fff;
+}
+
+.spostV{
+  animation: V 1s ease-in-out infinite alternate ;
+}
+
+/* .spostH{
+  animation: H 1s ease-in-out infinite alternate;
+filter: invert(1);
+} */
+
+@keyframes V {
+  0%{
+    transform: translateY(0);
+  }
+  100%{
+    transform: translateX(100%);
+  }
+}
+
+/* @keyframes H {
+  0%{
+    transform: translateY(100%);
+  }
+  100%{
+    transform: translateX(0);
+  }
+} */
