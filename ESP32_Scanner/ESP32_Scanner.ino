@@ -1,11 +1,11 @@
 #include <Arduino.h>
 #include <LittleFS.h>
+#include <Preferences.h>
 #include <BLEDevice.h>
 #include <BLEScan.h>
 #include <BLEAdvertisedDevice.h>
 #include <WiFi.h>
 #include <WebServer.h>
-#include <set>
 
 // Credenziali Wi-Fi dell'ESP32
 const char* ssid = "ESP32_DataLogger";
@@ -15,33 +15,43 @@ const char* password = "password123";
 const int ledPin = 2;
 
 WebServer server(80);
+Preferences prefs;
 BLEScan* pBLEScan;
-int scanTime = 5;
+
+const int scanTime = 5;
 unsigned long cicloScansione = 0;
 
-// Limite di sicurezza per la RAM
-const size_t MAX_MAC_IN_RAM = 3000;
+// Limite raggio (~20m in campo aperto) e durata sessione (10 minuti)
+const int MIN_RSSI = -85;
+const unsigned long DURATA_SESSIONE_MS = 10UL * 60UL * 1000UL;
+bool raccoltaAttiva = true;
+unsigned long inizioRaccoltaMs = 0;
 
-// Sincronizzazione data (DD-MM-YY) e ora dal telefono
+// Sincronizzazione data (DD-MM-YY) e ora
 bool dataOraSincronizzata = false;
-char dataCorrente[16] = "Giorno_1";
+char dataCorrente[16] = "N/D";
 unsigned long secondiGiornoBase = 0;
 unsigned long millisAlSync = 0;
+uint32_t totaleRigheSalvate = 0;
 
-// Elenco dei MAC visti in RAM (uint64_t invece di String per risparmiare RAM)
-std::set<uint64_t> macVisti;
-uint32_t totaleDispositiviSalvati = 0;
+// Intestazione CSV grezza su LittleFS (senza Lat/Lon N/D per risparmiare spazio)
+const char* INTESTAZIONE_CSV = "Giorno,Ora,Numero,Secondi,Ciclo,MAC,Nome,RSSI,Distanza_Stimata,Tipo_Dispositivo\n";
 
-// Intestazione CSV senza colonna MAC
-const char* INTESTAZIONE_CSV = "Giorno,Ora,Latitudine,Longitudine,Numero,Secondi,Ciclo,Nome,RSSI,Distanza_Stimata,Tipo_Dispositivo\n";
+void salvaOraInPrefs() {
+  prefs.putString("data", dataCorrente);
+  prefs.putULong("secBase", secondiGiornoBase);
+  prefs.putBool("synced", true);
+}
 
-// Converte i 6 byte del MAC address in un numero intero uint64_t
-uint64_t macToUint64(const uint8_t* mac) {
-  uint64_t val = 0;
-  for (int i = 0; i < 6; i++) {
-    val = (val << 8) | mac[i];
+void caricaOraDaPrefs() {
+  if (prefs.getBool("synced", false)) {
+    String d = prefs.getString("data", "N/D");
+    strncpy(dataCorrente, d.c_str(), sizeof(dataCorrente) - 1);
+    dataCorrente[sizeof(dataCorrente) - 1] = '\0';
+    secondiGiornoBase = prefs.getULong("secBase", 0);
+    millisAlSync = millis();
+    dataOraSincronizzata = true;
   }
-  return val;
 }
 
 void getOraCorrente(char* buf, size_t len) {
@@ -66,9 +76,11 @@ const char* stimaDistanza(int rssi) {
 
 const char* identificaDispositivo(BLEAdvertisedDevice& device, const char* macStr, const char* nome) {
   if (device.haveManufacturerData()) {
-    String mData = device.getManufacturerData();
-    if (mData.length() >= 2) {
-      uint16_t companyId = (uint8_t)mData[0] | ((uint8_t)mData[1] << 8);
+    auto mData = device.getManufacturerData();
+    size_t len = mData.length();
+    const uint8_t* raw = (const uint8_t*)mData.c_str();
+    if (len >= 2) {
+      uint16_t companyId = raw[0] | (raw[1] << 8);
       if (companyId == 0x004C) return "Apple (iPhone/Mac/Watch)";
       if (companyId == 0x0075) return "Samsung (Android)";
       if (companyId == 0x00E0) return "Google / Android";
@@ -80,7 +92,6 @@ const char* identificaDispositivo(BLEAdvertisedDevice& device, const char* macSt
     }
   }
 
-  // Confronto case-insensitive senza allocare nuove String
   if (strcasestr(nome, "iphone") || strcasestr(nome, "ipad") ||
       strcasestr(nome, "macbook") || strcasestr(nome, "airpods")) {
     return "Apple (da Nome)";
@@ -103,19 +114,15 @@ const char* identificaDispositivo(BLEAdvertisedDevice& device, const char* macSt
   return "Dispositivo fisso/Accessorio";
 }
 
-// Al riavvio conta solo le righe esistenti per non far ripartire la numerazione da 1
-void caricaMacEsistenti() {
-  macVisti.clear();
-  totaleDispositiviSalvati = 0;
+void contaRigheEsistenti() {
+  totaleRigheSalvate = 0;
   if (!LittleFS.exists("/dati.csv")) return;
-
   File file = LittleFS.open("/dati.csv", FILE_READ);
   if (!file) return;
-
-  if (file.available()) file.readStringUntil('\n'); // Salta intestazione
+  if (file.available()) file.readStringUntil('\n');
   while (file.available()) {
     if (file.readStringUntil('\n').length() > 5) {
-      totaleDispositiviSalvati++;
+      totaleRigheSalvate++;
     }
   }
   file.close();
@@ -128,7 +135,6 @@ void appendFile(const char* path, const char* message) {
   file.close();
 }
 
-// Endpoint leggero JSON per aggiornare lo stato nella pagina web
 void handleStatus() {
   char ora[10];
   getOraCorrente(ora, sizeof(ora));
@@ -138,10 +144,21 @@ void handleStatus() {
     fileSize = f.size();
     f.close();
   }
-  char json[160];
+  unsigned long rimastiSec = 0;
+  if (raccoltaAttiva && (millis() - inizioRaccoltaMs < DURATA_SESSIONE_MS)) {
+    rimastiSec = (DURATA_SESSIONE_MS - (millis() - inizioRaccoltaMs)) / 1000UL;
+  }
+  char json[220];
   snprintf(json, sizeof(json),
-    "{\"data\":\"%s\",\"ora\":\"%s\",\"dispositivi\":%lu,\"byte\":%u,\"heap\":%u}",
-    dataCorrente, ora, totaleDispositiviSalvati, fileSize, ESP.getFreeHeap());
+    "{\"data\":\"%s\",\"ora\":\"%s\",\"synced\":%s,\"attiva\":%s,\"rimasti\":%lu,\"righe\":%lu,\"byte\":%lu,\"heap\":%lu}",
+    dataCorrente,
+    ora,
+    dataOraSincronizzata ? "true" : "false",
+    raccoltaAttiva ? "true" : "false",
+    (unsigned long)rimastiSec,
+    (unsigned long)totaleRigheSalvate,
+    (unsigned long)fileSize,
+    (unsigned long)ESP.getFreeHeap());
   server.send(200, "application/json", json);
 }
 
@@ -155,13 +172,13 @@ void handleTime() {
     secondiGiornoBase = (unsigned long)h * 3600UL + (unsigned long)m * 60UL + (unsigned long)s;
     millisAlSync = millis();
     dataOraSincronizzata = true;
+    salvaOraInPrefs();
     server.send(200, "text/plain", "OK");
   } else {
     server.send(400, "text/plain", "Parametri mancanti");
   }
 }
 
-// Pagina HTML salvata in memoria Flash (PROGMEM) per non occupare RAM
 const char HTML_PAGE[] PROGMEM = R"rawliteral(
 <!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1'>
 <style>body{font-family:-apple-system,sans-serif;padding:18px;max-width:520px;margin:auto;line-height:1.4;color:#111;}
@@ -170,22 +187,24 @@ h3{margin:0 0 8px 0;font-size:17px;}
 button{width:100%;padding:14px;font-size:15px;margin-top:8px;border:none;border-radius:8px;cursor:pointer;font-weight:600;}
 .dl{background:#007bff;color:white;}.merge{background:#28a745;color:white;}.del{background:#dc3545;color:white;}
 input[type=file]{width:100%;margin-top:6px;font-size:14px;}
-#statoMerge{margin-top:8px;font-size:13px;font-weight:600;color:#222;}</style></head><body>
+.info{margin-top:8px;font-size:13px;font-weight:600;color:#222;}</style></head><body>
 <h2>Scanner ESP32</h2>
 <div class='card'>
-<h3>1. Raccolta Dati</h3>
+<h3>1. Raccolta Dati (max 10 min | RSSI &ge; -85 dBm)</h3>
 <div>Data e Ora: <b id='oraEsp'>Caricamento...</b></div>
-<div style='margin-top:4px;'>Dispositivi unici: <b id='numDisp'>-</b> (<span id='dimFile'>-</span> byte)</div>
+<div style='margin-top:4px;'>Stato: <b id='statoRaccolta'>-</b> | Tempo rimasto: <b id='tempoRimasto'>-</b></div>
+<div style='margin-top:4px;'>Righe grezze salvate: <b id='numRighe'>-</b> (<span id='dimFile'>-</span> byte)</div>
 <div style='margin-top:4px;font-size:12px;color:#555;'>RAM libera: <span id='ramLibera'>-</span> byte</div>
-<a href='/clear' onclick="return confirm('Azzerare i dati e iniziare una nuova raccolta?')"><button class='del'>Azzera e inizia nuova raccolta</button></a>
-<a href='/download'><button class='dl'>Scarica solo dati.csv (senza GPS)</button></a>
+<a href='/clear' onclick="return confirm('Azzerare i dati e iniziare una nuova raccolta da 10 minuti?')"><button class='del'>Azzera e inizia nuova raccolta</button></a>
+<button class='dl' onclick='scaricaPulito()'>Scarica CSV deduplicato + RECAP</button>
+<div id='statoDl' class='info'></div>
 </div>
 <div class='card'>
 <h3>2. Unisci con GPX e Scarica</h3>
-<div style='font-size:13px;color:#444;'>A fine giro seleziona il file .gpx salvato da Open GPX Tracker per inserire automaticamente Latitudine e Longitudine:</div>
+<div style='font-size:13px;color:#444;'>Seleziona il file .gpx per inserire Latitudine e Longitudine (con controllo data+ora) e il RECAP finale:</div>
 <input type='file' id='gpxFile' accept='.gpx'>
 <button class='merge' onclick='unisciGpx()'>Unisci GPX e scarica dati_completi.csv</button>
-<div id='statoMerge'></div>
+<div id='statoMerge' class='info'></div>
 </div>
 <script>
 window.addEventListener('load', function(){
@@ -194,19 +213,106 @@ window.addEventListener('load', function(){
   let mm = String(d.getMonth()+1).padStart(2,'0');
   let aa = String(d.getFullYear()).slice(-2);
   let giorno = gg + '-' + mm + '-' + aa;
-  let h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
-  fetch('/time?d=' + giorno + '&h=' + h + '&m=' + m + '&s=' + s).then(() => {
-    aggiornaStato();
-  }).catch(e => {});
+  fetch('/time?d=' + giorno + '&h=' + d.getHours() + '&m=' + d.getMinutes() + '&s=' + d.getSeconds())
+    .then(() => aggiornaStato()).catch(() => aggiornaStato());
+  setInterval(aggiornaStato, 5000);
 });
+
 function aggiornaStato(){
   fetch('/status').then(r => r.json()).then(st => {
-    document.getElementById('oraEsp').innerText = st.data + ' ' + st.ora + ' (OK)';
-    document.getElementById('numDisp').innerText = st.dispositivi;
+    document.getElementById('oraEsp').innerText = st.data + ' ' + st.ora + (st.synced ? ' (OK)' : ' (In attesa)');
+    document.getElementById('statoRaccolta').innerText = st.attiva ? 'ATTIVA' : 'TERMINATA (10m)';
+    let min = String(Math.floor(st.rimasti / 60)).padStart(2,'0');
+    let sec = String(st.rimasti % 60).padStart(2,'0');
+    document.getElementById('tempoRimasto').innerText = min + ':' + sec;
+    document.getElementById('numRighe').innerText = st.righe;
     document.getElementById('dimFile').innerText = st.byte;
     document.getElementById('ramLibera').innerText = st.heap;
-  });
+  }).catch(() => {});
 }
+
+function parseCsvTimestamp(giorno, ora){
+  if(!giorno || !ora || !giorno.includes('-') || !ora.includes(':')) return NaN;
+  const [gg, mm, aa] = giorno.split('-').map(Number);
+  const [h, m, s] = ora.split(':').map(Number);
+  return new Date(2000 + aa, mm - 1, gg, h, m, s).getTime();
+}
+
+function elaboraEDeduplica(csvText, aggiungiGps, puntiGpx){
+  const righe = csvText.trim().split(/\r?\n/);
+  const seen = new Set();
+  const dati = [];
+  const distCount = {};
+  const tipoCount = {};
+  let abbinati = 0;
+
+  for(let i = 1; i < righe.length; i++){
+    if(!righe[i].trim()) continue;
+    const cols = righe[i].split(',');
+    if(cols.length < 10) continue;
+    const mac = cols[5].trim();
+    if(seen.has(mac)) continue;
+    seen.add(mac);
+
+    let lat = 'N/D', lon = 'N/D';
+    if(aggiungiGps && puntiGpx && puntiGpx.length > 0){
+      const tsCsv = parseCsvTimestamp(cols[0].trim(), cols[1].trim());
+      if(!isNaN(tsCsv)){
+        let best = null, minDiff = Infinity;
+        for(const p of puntiGpx){
+          const diff = Math.abs(p.ts - tsCsv);
+          if(diff < minDiff){ minDiff = diff; best = p; }
+        }
+        if(best && minDiff <= 60000){ lat = best.lat; lon = best.lon; abbinati++; }
+      }
+    }
+
+    const dist = cols[8].trim();
+    const tipo = cols[9].trim();
+    distCount[dist] = (distCount[dist] || 0) + 1;
+    tipoCount[tipo] = (tipoCount[tipo] || 0) + 1;
+
+    if(aggiungiGps){
+      dati.push([cols[0], cols[1], lat, lon, dati.length + 1, cols[3], cols[4], cols[5], cols[6], cols[7], cols[8], cols[9]].join(','));
+    } else {
+      cols[2] = dati.length + 1;
+      dati.push(cols.join(','));
+    }
+  }
+
+  const tot = dati.length || 1;
+  const distRecap = Object.entries(distCount).map(([k, v]) => `${Math.round(v * 100 / tot)}% ${k}`).join(' | ');
+  const tipoRecap = Object.entries(tipoCount).map(([k, v]) => `${Math.round(v * 100 / tot)}% ${k}`).join(' | ');
+
+  const header = aggiungiGps
+    ? 'Giorno,Ora,Latitudine,Longitudine,Numero,Secondi,Ciclo,MAC,Nome,RSSI,Distanza_Stimata,Tipo_Dispositivo'
+    : 'Giorno,Ora,Numero,Secondi,Ciclo,MAC,Nome,RSSI,Distanza_Stimata,Tipo_Dispositivo';
+
+  const recapRow = aggiungiGps
+    ? `RECAP,TOTALE=${dati.length},,,,,,,"",-,${distRecap},${tipoRecap}`
+    : `RECAP,TOTALE=${dati.length},,,,,"",-,${distRecap},${tipoRecap}`;
+
+  return { csv: [header, ...dati, recapRow].join('\n'), unici: dati.length, grezze: Math.max(0, righe.length - 1), abbinati };
+}
+
+function scaricaFile(testo, nomeFile){
+  const blob = new Blob([testo], {type: 'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nomeFile;
+  a.click();
+}
+
+function scaricaPulito(){
+  const stato = document.getElementById('statoDl');
+  stato.innerText = 'Elaborazione e deduplicazione in corso...';
+  fetch('/download').then(r => r.text()).then(csvText => {
+    const res = elaboraEDeduplica(csvText, false, null);
+    scaricaFile(res.csv, 'dati_puliti.csv');
+    stato.innerText = `Scaricato! ${res.unici} unici su ${res.grezze} righe grezze.`;
+  }).catch(err => { stato.innerText = 'Errore: ' + err; });
+}
+
 function unisciGpx(){
   const fileInput = document.getElementById('gpxFile').files[0];
   const stato = document.getElementById('statoMerge');
@@ -216,30 +322,19 @@ function unisciGpx(){
     const xml = new DOMParser().parseFromString(gpxText, 'text/xml');
     const trkpts = xml.getElementsByTagName('trkpt');
     const punti = [];
-    for(let pt of trkpts){
+    for(const pt of trkpts){
       const lat = parseFloat(pt.getAttribute('lat')).toFixed(6);
       const lon = parseFloat(pt.getAttribute('lon')).toFixed(6);
       const t = pt.getElementsByTagName('time')[0];
-      if(t){ const dt = new Date(t.textContent.trim()); punti.push({sec: dt.getHours()*3600 + dt.getMinutes()*60 + dt.getSeconds(), lat, lon}); }
-    }
-    if(punti.length === 0){ stato.innerText = 'Il file GPX non contiene coordinate.'; return; }
-    const righe = csvText.trim().split(/\r?\n/);
-    const out = [righe[0]]; let abbinati = 0;
-    for(let i = 1; i < righe.length; i++){
-      if(!righe[i].trim()) continue;
-      const cols = righe[i].split(',');
-      if(cols[1] && cols[1].includes(':')){
-        const [h, m, s] = cols[1].split(':').map(Number);
-        const secCsv = h*3600 + m*60 + s;
-        let best = null, minDiff = Infinity;
-        for(let p of punti){ const diff = Math.abs(p.sec - secCsv); if(diff < minDiff){ minDiff = diff; best = p; } }
-        if(best && minDiff <= 60){ cols[2] = best.lat; cols[3] = best.lon; abbinati++; }
+      if(t){
+        const ts = Date.parse(t.textContent.trim());
+        if(!isNaN(ts)) punti.push({ts, lat, lon});
       }
-      out.push(cols.join(','));
     }
-    const blob = new Blob([out.join('\n')], {type: 'text/csv;charset=utf-8;'});
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dati_completi.csv'; a.click();
-    stato.innerText = 'Completato! Abbinati ' + abbinati + ' su ' + (righe.length - 1) + ' dispositivi.';
+    if(punti.length === 0){ stato.innerText = 'Il file GPX non contiene coordinate valide.'; return; }
+    const res = elaboraEDeduplica(csvText, true, punti);
+    scaricaFile(res.csv, 'dati_completi.csv');
+    stato.innerText = `Completato! ${res.unici} unici (${res.abbinati} con GPS).`;
   }).catch(err => { stato.innerText = 'Errore: ' + err; });
 }
 </script></body></html>
@@ -262,10 +357,11 @@ void handleDownload() {
 
 void handleClear() {
   LittleFS.remove("/dati.csv");
-  macVisti.clear();
-  totaleDispositiviSalvati = 0;
-  appendFile("/dati.csv", INTESTAZIONE_CSV);
+  totaleRigheSalvate = 0;
   cicloScansione = 0;
+  appendFile("/dati.csv", INTESTAZIONE_CSV);
+  inizioRaccoltaMs = millis();
+  raccoltaAttiva = true;
   server.sendHeader("Location", "/");
   server.send(303);
 }
@@ -273,6 +369,9 @@ void handleClear() {
 void setup() {
   Serial.begin(115200);
   pinMode(ledPin, OUTPUT);
+
+  prefs.begin("scanner", false);
+  caricaOraDaPrefs();
 
   if (!LittleFS.begin(true)) {
     while (true) {
@@ -284,7 +383,7 @@ void setup() {
   if (!LittleFS.exists("/dati.csv")) {
     appendFile("/dati.csv", INTESTAZIONE_CSV);
   } else {
-    caricaMacEsistenti();
+    contaRigheEsistenti();
   }
 
   WiFi.softAP(ssid, password);
@@ -301,10 +400,30 @@ void setup() {
   pBLEScan->setActiveScan(true);
   pBLEScan->setInterval(100);
   pBLEScan->setWindow(99);
+
+  inizioRaccoltaMs = millis();
+  raccoltaAttiva = true;
 }
 
 void loop() {
   server.handleClient();
+
+  if (raccoltaAttiva && (millis() - inizioRaccoltaMs >= DURATA_SESSIONE_MS)) {
+    raccoltaAttiva = false;
+    digitalWrite(ledPin, LOW);
+  }
+
+  if (!raccoltaAttiva) {
+    delay(20);
+    return;
+  }
+
+  // Non scrive righe finche' data e ora non sono valide
+  if (!dataOraSincronizzata) {
+    delay(100);
+    return;
+  }
+
   cicloScansione++;
   unsigned long secondi = millis() / 1000;
   char ora[10];
@@ -314,55 +433,47 @@ void loop() {
   BLEScanResults* foundDevices = pBLEScan->start(scanTime, false);
   int count = foundDevices->getCount();
 
-  // Apertura unica del file per tutto il ciclo di scansione
   File file;
   bool fileAperto = false;
 
   for (int i = 0; i < count; i++) {
     BLEAdvertisedDevice device = foundDevices->getDevice(i);
-    uint64_t macNum = macToUint64((const uint8_t*)device.getAddress().getNative());
+    int rssi = device.getRSSI();
 
-    if (macVisti.find(macNum) == macVisti.end()) {
-      // Protezione anti-crash: se si raggiunge il limite o la RAM scende troppo, svuota solo la cache
-      if (macVisti.size() >= MAX_MAC_IN_RAM || ESP.getFreeHeap() < 25000) {
-        macVisti.clear();
-      }
+    // Filtro raggio massimo ~20m
+    if (rssi < MIN_RSSI) continue;
 
-      macVisti.insert(macNum);
-      totaleDispositiviSalvati++;
+    if (!fileAperto) {
+      file = LittleFS.open("/dati.csv", FILE_APPEND);
+      fileAperto = (bool)file;
+    }
 
-      if (!fileAperto) {
-        file = LittleFS.open("/dati.csv", FILE_APPEND);
-        fileAperto = (bool)file;
-      }
+    if (fileAperto) {
+      totaleRigheSalvate++;
 
-      if (fileAperto) {
-        char macStr[18];
-        strncpy(macStr, device.getAddress().toString().c_str(), sizeof(macStr) - 1);
-        macStr[sizeof(macStr) - 1] = '\0';
+      char macStr[18];
+      strncpy(macStr, device.getAddress().toString().c_str(), sizeof(macStr) - 1);
+      macStr[sizeof(macStr) - 1] = '\0';
 
-        char nome[48];
-        if (device.haveName()) {
-          strncpy(nome, device.getName().c_str(), sizeof(nome) - 1);
-          nome[sizeof(nome) - 1] = '\0';
-          for (char* p = nome; *p; p++) {
-            if (*p == ',' || *p == '\n' || *p == '\r') *p = ' ';
-          }
-        } else {
-          strcpy(nome, "Sconosciuto");
+      char nome[48];
+      if (device.haveName()) {
+        strncpy(nome, device.getName().c_str(), sizeof(nome) - 1);
+        nome[sizeof(nome) - 1] = '\0';
+        for (char* p = nome; *p; p++) {
+          if (*p == ',' || *p == '\n' || *p == '\r') *p = ' ';
         }
-
-        int rssi = device.getRSSI();
-        const char* distanza = stimaDistanza(rssi);
-        const char* tipo = identificaDispositivo(device, macStr, nome);
-
-        // Buffer statico con snprintf senza la colonna MAC
-        char riga[256];
-        snprintf(riga, sizeof(riga), "%s,%s,N/D,N/D,%lu,%lu,%lu,%s,%d,%s,%s\n",
-                 dataCorrente, ora, totaleDispositiviSalvati, secondi, cicloScansione,
-                 nome, rssi, distanza, tipo);
-        file.print(riga);
+      } else {
+        strcpy(nome, "Sconosciuto");
       }
+
+      const char* distanza = stimaDistanza(rssi);
+      const char* tipo = identificaDispositivo(device, macStr, nome);
+
+      char riga[256];
+      snprintf(riga, sizeof(riga), "%s,%s,%lu,%lu,%lu,%s,%s,%d,%s,%s\n",
+               dataCorrente, ora, (unsigned long)totaleRigheSalvate,
+               secondi, cicloScansione, macStr, nome, rssi, distanza, tipo);
+      file.print(riga);
     }
   }
 
